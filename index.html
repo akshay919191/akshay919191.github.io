@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Akshay</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;700&family=Noto+Sans+Mono:wght@400&display=swap">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#0b0c0e;--fg:#e8e8ea;--mut:#7c7d82;--line:#2a2b2f}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#fafafa;--fg:#16161a;--mut:#74757b;--line:#dcdce0}}
+:root[data-theme="light"]{--bg:#fafafa;--fg:#16161a;--mut:#74757b;--line:#dcdce0}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 16px/1.7 "Noto Sans",system-ui,sans-serif}
+main{max-width:836px;margin:0 auto;padding:40px 20px 90px}
+h1{font-size:clamp(2.2rem,7vw,3.3rem);font-weight:700;line-height:1.15;margin:0 0 .35em}
+.sub{font-size:1.4rem;margin:0 0 .6em}.links,.mut{color:var(--mut);font-size:.92rem}.links a{margin-right:16px}
+a{color:var(--fg);text-decoration:none}a:hover{text-decoration:underline}
+.part{margin-top:64px}.part+.part{border-top:1px solid var(--line);padding-top:48px;margin-top:48px}
+.lab{font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;margin:0 0 26px}.lab span{color:var(--mut);margin-right:14px}
+.row{display:block;padding:0 0 16px;margin:0 0 16px;border-bottom:1px solid var(--line)}.row:last-child{border-bottom:0}
+.row .t{font-size:1.25rem;display:block}.row .d{font-size:.88rem;color:var(--mut);display:block;margin-top:2px}
+a.row:hover{text-decoration:none}a.row:hover .t{text-decoration:underline}
+.kw{color:var(--mut);font-size:.9rem;margin-top:4px;display:block}.kw a{color:var(--fg);margin-right:14px;border-bottom:1px solid var(--line)}
+.back{font-size:.85rem;color:var(--mut);display:inline-block;margin-bottom:34px}
+h2{font-size:2rem;font-weight:700;line-height:1.2;margin:0 0 .3em}h3{font-size:1.05rem;font-weight:500;margin:1.8em 0 .3em}
+p{margin:.7em 0}ul{padding-left:1.1em}li{margin:.4em 0}
+code,pre{font-family:"Noto Sans Mono",ui-monospace,monospace;font-size:.85em}
+pre{background:transparent;border:1px solid var(--line);padding:12px 14px;overflow-x:auto;margin:14px 0}
+.sc{overflow-x:auto;margin:14px 0}table{border-collapse:collapse;width:100%;font-size:.88rem;min-width:520px}
+th{font-weight:400;color:var(--mut);text-align:right;padding:6px 10px 6px 0;border-bottom:1px solid var(--line)}td{text-align:right;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+.corner{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:max(12px,env(safe-area-inset-bottom,0px));font-size:.75rem;color:var(--mut);text-align:right;max-width:260px;line-height:1.4;background:var(--bg);padding:4px 0}
+</style></head><body><main id="app"></main>
+<div class="corner">Akshay · B.Tech CSE (AI/ML), 2029<br>RTX 3050 Laptop, sm_86</div>
+<script>
+const T=(rows,h)=>'<div class="sc"><table><tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</table></div>';
+const D={
+fa2:{p:'FlashAttention-2 Forward',k:[
+['fa2-registers','Scores in registers','S and P never touch shared or global memory.'],
+['fa2-softmax','Online softmax','Running max and sum, log2e folded into the scale, exp2f.'],
+['fa2-pipeline','Crossed async pipeline','K and V loads hidden behind the other matmul.'],
+['fa2-smem','Shared-memory budget','34.8 KB per CTA, 2 CTAs per SM, conflict-free ldmatrix.'],
+['fa2-skip','Causal tile skipping','Loop ends at the diagonal; masking only on diagonal tiles.'],
+['fa2-gqa','GQA and the epilogue','No K/V duplication, one normalized write, LSE for backward.'],
+['fa2-results','Results and limits','108 configurations against PyTorch SDPA.']]},
+w4:{p:'W4A16 Decode GEMM',k:[
+['w4-packing','Fragment-order packing','Weights are packed once, offline, exactly as each lane consumes them.'],
+['w4-dequant','In-register dequantization','Two weights per mask, exact integer-to-fp16 trick, one multiply.'],
+['w4-operand','Weights as the A operand','Small batches fill the MMA row dimension with N.'],
+['w4-splitk','Per-warp split-K','Private pipelines, no block barrier in the main loop.'],
+['w4-smem','Smem aliasing and determinism','Deeper pipelines, auto stage count, bit-identical output.'],
+['w4-results','Results against Marlin and Triton','Decode latency on four Llama-3-8B layer shapes.']]}};
+const X={
+'fa2-registers':['Scores in registers','fa2','<p>The full N×N score matrix is never materialized. Each warp computes a tile of S = QKᵀ with <code>mma.m16n8k16</code> (fp32 accumulators), applies softmax in place, and feeds the result straight into the P·V multiply.</p><p>This works without any shuffling because the accumulator fragment layout of the first MMA is identical to the A-operand fragment layout of the second. After converting to fp16, P is already in the right registers. Q is staged once through shared memory, then kept as <code>q_frag</code> in registers and reused for every K tile.</p>'],
+'fa2-softmax':['Online softmax','fa2','<p>Each row keeps a running maximum <code>m</code> and running sum <code>l</code>. When a new K tile raises the maximum, the previous output accumulator and sum are rescaled by the exponential of the difference. One pass over the keys is enough.</p><ul><li>The softmax scale is folded together with log2(e) into a single multiply, so the exponential is <code>exp2f</code> instead of <code>expf</code>.</li><li>Row max and sum are reduced with <code>__shfl_xor_sync</code> inside the 4-lane group that owns a row in the MMA layout. Shared memory is not touched.</li><li>A guard (<code>use_max</code>) treats a fully masked row’s −inf maximum as zero, which prevents NaNs.</li></ul>'],
+'fa2-pipeline':['Crossed async pipeline','fa2','<p>Loads use <code>cp.async.cg</code>: global to shared directly, bypassing registers and L1. Only one K buffer and one V buffer exist, so the schedule is crossed to hide latency with exactly that much storage:</p><ul><li>V<sub>j</sub> is issued at the start of Q·Kᵀ and arrives while that matmul runs.</li><li>K<sub>j+1</sub> is issued at the start of softmax and P·V and arrives while those run.</li></ul><p>Each load is waited on only when its data is about to be consumed, so the tensor cores are not left waiting on memory.</p>'],
+'fa2-smem':['Shared-memory budget','fa2','<p>The kernel allocates 34.8 KB per CTA at Bc=64, D=128, compared with 87 KB for separate Q plus double-buffered K and V. That difference allows 2 CTAs per SM, which matters on a small GPU where one block cannot cover latency alone.</p><ul><li>Q’s shared rows are reused for K and V; the region is sized at max(Br, 2·Bc) rows.</li><li>Every shared row has +8 half padding so <code>ldmatrix</code> reads are free of bank conflicts.</li><li>V is read with <code>ldmatrix.trans</code>, so the transpose needed for P·V costs nothing.</li><li>Global traffic uses 16-byte vector loads and stores; output goes out as <code>__half2</code>.</li></ul>'],
+'fa2-skip':['Causal tile skipping','fa2','<ul><li><b>Loop bound.</b> <code>kv_end</code> stops the K/V loop at the diagonal, so tiles that are entirely masked are never loaded or computed.</li><li><b>Masking only where needed.</b> The mask code runs only when <code>kv_start + Bc − 1 &gt; warp_row0</code>, meaning the tile crosses the diagonal. Interior tiles take the unmasked path.</li><li><b>FULL_TILES template.</b> When N and the head dimension divide the tile sizes, a compile-time flag removes every bounds check.</li></ul>'],
+'fa2-gqa':['GQA and the epilogue','fa2','<p>For grouped-query and multi-query attention, each query head indexes its K/V head through <code>kv_headid</code>. K and V are never expanded to one copy per query head, so memory traffic scales with the number of KV heads.</p><p>The output is accumulated unnormalized and divided by the final row sum exactly once in the epilogue, then written once. The log-sum-exp is written alongside it for the backward pass. Normalization is deferred to this single final rescale, following FlashAttention-2’s work partitioning. The grid parallelizes over the sequence dimension as well as batch and heads.</p>'],
+'fa2-results':['Results and limits','fa2','<p>108 configurations, sequence length 1K–32K, against PyTorch SDPA on an RTX 3050 6GB Laptop (sm_86). Speed relative to SDPA runs from 0.89× to 1.20×, median 0.98×, with 33 wins. Throughput sits at 13–18.5 TFLOP/s. The kernel does best at short sequences and is at parity at long ones.</p><p>The backward pass matches an FP32 reference (max abs error under 2e-3) but is not tuned yet. It trails SDPA at N ≥ 2K, mainly because of an FP32 softmax staging buffer the forward kernel does not need. <a href="https://github.com/akshay919191/flashattn2"><u>Source</u></a></p>'],
+'w4-packing':['Fragment-order packing','w4','<p>Weights are quantized and packed once, offline. The 4-bit values are arranged so that each lane’s 16-byte load contains exactly the A-fragment elements it will feed to <code>mma.m16n8k16</code>. There is no runtime reshuffle.</p><p>The kernel streams weights in this packed form with <code>cp.async</code> through a multi-stage pipeline and moves about 0.5 byte per weight instead of 2. They bypass shared memory, <code>ldmatrix</code> and shuffles entirely: each lane loads its own bytes straight into registers.</p>'],
+'w4-dequant':['In-register dequantization','w4','<p>One mask-and-shift, <code>(word &gt;&gt; 4p) &amp; 0x000F000F</code>, extracts two 4-bit weights at once, one in each half of a 32-bit word.</p><pre>v = (word &gt;&gt; 4p) &amp; 0x000F000F;\nv = v | 0x64006400;      // fp16 value 1024 + q\nw = __hsub2(v, 1032);    // q - 8, exact\nw = __hmul2(w, scale);</pre><p>Setting the exponent bits of 0x6400 makes the half equal to 1024 + q exactly, so subtracting 1032 gives q − 8 with no rounding and no int→float conversion. One <code>__hmul2</code> applies the group scale. The resulting fp16 weights go directly into the MMA and are never stored; the full fp16 matrix never exists.</p>'],
+'w4-operand':['Weights as the A operand','w4','<p>Decode multiplies a small token batch by a large weight matrix. The weights are placed in the A operand and the tokens in B, so the 16-wide MMA row dimension is filled by N (output features) and the 8-wide column dimension by the batch.</p><p>With batch 1–8, no tensor-core work is wasted on padding. Accumulation is fp32; only the small M×N output is converted back to fp16.</p>'],
+'w4-splitk':['Per-warp split-K','w4','<p>Each warp owns its own slice of K and its own private cp.async pipeline. Since warps never share staged data, the main loop needs only <code>__syncwarp</code> and no <code>__syncthreads</code>.</p><p>A single block-wide barrier at the end performs the cross-warp reduction of partial sums. This keeps every warp streaming weights independently, which is what a bandwidth-bound kernel needs.</p>'],
+'w4-smem':['Smem aliasing and determinism','w4','<ul><li><b>Aliasing.</b> The cross-warp reduction buffer reuses the pipeline buffers, saving shared memory and allowing deeper pipelines.</li><li><b>Automatic depth.</b> The kernel selects 4, 3 or 2 pipeline stages depending on how much shared memory the device allows.</li><li><b>Fixed reduction order.</b> Partial sums are combined in a fixed order, so output is bit-identical from run to run.</li></ul><p>Checked with 93 tests (column mapping, boundary batches, determinism, CUDA Graph capture) and Compute Sanitizer memcheck. Decode only; K a multiple of 512; group size 64 or 128.</p>'],
+'w4-results':['Results against Marlin and Triton','w4','<p>Decode latency in µs (lower is better). RTX 3050 6GB Laptop, torch 2.7.1+cu118, CUDA graphs, median of 30 runs, at least 128 MiB of cycled distinct weight copies to avoid hot-L2 bias, group size 128.</p>'+T([['qkv 6144×4096',1,'83.4','84.0','124.6'],['qkv',8,'87.4','84.2','126.1'],['o 4096×4096',1,'58.9','57.6','89.8'],['o',8,'61.9','57.7','91.6'],['gate_up 28672×4096',1,'375.7','375.5','552.6'],['gate_up',8,'385.8','386.0','558.6'],['down 4096×14336',1,'199.5','190.7','311.7'],['down',8,'204.6','192.5','314.0'],['down',32,'298.4','216.5','364.7']],['Layer','M','My CUDA','Marlin','My Triton'])+'<p>At batch ≤ 8 the kernel is within 0–7% of Marlin and about 1.5× faster than my Triton version. Beyond batch 8 Marlin pulls ahead, by up to 27% at M=32, because this kernel targets small decode batches. <a href="https://github.com/akshay919191/W4A16-GEMM"><u>Source</u></a></p>']};
+const app=document.getElementById('app');
+const kws=k=>k.filter(x=>!x[0].endsWith('results')).map(x=>'<span style="margin-right:14px">'+x[1]+'</span>').join('');
+function home(){app.innerHTML='<h1>Akshay</h1><p class="sub">CUDA Kernels · LLM Inference · Quantization</p><p class="links"><a href="https://github.com/akshay919191">GitHub</a><a href="https://www.linkedin.com/in/akshay-re">LinkedIn</a><a href="https://x.com/code_withxme">X</a><a href="mailto:sharmaakshay86117@gmail.com">Email</a><a href="resume.pdf">Resume</a></p><section class="part"><p class="lab"><span>Part 0</span>Projects</p>'+
+['w4','fa2'].map(id=>{const d=D[id];return '<div class="row"><a class="t" href="#'+id+'" style="font-size:1.25rem">'+d.p+'</a><span class="kw">'+kws(d.k.slice(0,6))+'</span></div>'}).join('')+'</section>'}
+function proj(id){const d=D[id],o=d.k.filter(x=>!x[0].endsWith('results')),r=d.k.filter(x=>x[0].endsWith('results'));const s=a=>a.map(x=>'<h3>'+x[1]+'</h3>'+X[x[0]][2]).join('');app.innerHTML='<a class="back" href="#">← Home</a><h2>'+d.p+'</h2><section class="part" style="border:0;padding:0;margin-top:30px"><p class="lab"><span>Part 1</span>Optimizations</p>'+s(o)+'</section><section class="part"><p class="lab"><span>Part 2</span>Benchmarks</p>'+s(r)+'</section>'}
+function page(id){const x=X[id];app.innerHTML='<a class="back" href="#'+x[1]+'">← '+D[x[1]].p+'</a><h2>'+x[0]+'</h2>'+x[2]}
+function route(){const h=location.hash.slice(1);if(X[h])page(h);else if(D[h])proj(h);else home();window.scrollTo(0,0)}
+window.addEventListener('hashchange',route);route();
+</script></body></html>
